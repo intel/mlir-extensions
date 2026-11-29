@@ -1,0 +1,129 @@
+name: n2-i118942-mlirext
+on: pull_request
+permissions: read-all
+jobs:
+  leg_pvc:
+    name: n2-i118942 pvc
+    runs-on: pvc
+    timeout-minutes: 20
+    steps:
+      - name: probe pvc
+        run: |
+          echo 'N2-MLIREXT-MARKER:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 pvc'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
+          sleep 250
+          echo '--- second sample ---'
+          echo 'N2-MLIREXT-MARKER-S2:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 pvc'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
+  leg_bmg_gta:
+    name: n2-i118942 bmg_gta
+    runs-on: [self-hosted, bmg-gta]
+    timeout-minutes: 20
+    steps:
+      - name: probe bmg_gta
+        run: |
+          echo 'N2-MLIREXT-MARKER:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 bmg_gta'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
+          sleep 250
+          echo '--- second sample ---'
+          echo 'N2-MLIREXT-MARKER-S2:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 bmg_gta'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
+  leg_cri_sim:
+    name: n2-i118942 cri_sim
+    runs-on: [self-hosted, icx, cri-sim]
+    timeout-minutes: 20
+    steps:
+      - name: probe cri_sim
+        run: |
+          echo 'N2-MLIREXT-MARKER:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 cri_sim'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
+          sleep 250
+          echo '--- second sample ---'
+          echo 'N2-MLIREXT-MARKER-S2:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 cri_sim'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
+  leg_xe5_sim:
+    name: n2-i118942 xe5_sim
+    runs-on: [xe5-sim]
+    timeout-minutes: 20
+    steps:
+      - name: probe xe5_sim
+        run: |
+          echo 'N2-MLIREXT-MARKER:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 xe5_sim'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
+          sleep 250
+          echo '--- second sample ---'
+          echo 'N2-MLIREXT-MARKER-S2:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 xe5_sim'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
+  leg_jgs_sim:
+    name: n2-i118942 jgs_sim
+    runs-on: [jgs-sim]
+    timeout-minutes: 20
+    steps:
+      - name: probe jgs_sim
+        run: |
+          echo 'N2-MLIREXT-MARKER:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 jgs_sim'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
+          sleep 250
+          echo '--- second sample ---'
+          echo 'N2-MLIREXT-MARKER-S2:a155a5c7-3aca-444f-bc03-e7f94cfb8d49 jgs_sim'
+          date -u
+          hostname
+          id
+          xpu-smi discovery || true
+          nvidia-smi -L || true
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia|intel' || true
+          ls -l /dev/dri /dev/accel* /dev/nvidia* 2>&1 || true
