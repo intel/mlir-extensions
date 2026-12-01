@@ -18,7 +18,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 366 insertions(+), 17 deletions(-)
 
 diff --git a/mlir/lib/ExecutionEngine/LevelZeroRuntimeWrappers.cpp b/mlir/lib/ExecutionEngine/LevelZeroRuntimeWrappers.cpp
-index 0ae7f0b0f3ef..827726213450 100644
+index b7409d9785fc..5f1f0ec29f3e 100644
 --- a/mlir/lib/ExecutionEngine/LevelZeroRuntimeWrappers.cpp
 +++ b/mlir/lib/ExecutionEngine/LevelZeroRuntimeWrappers.cpp
 @@ -11,7 +11,10 @@
@@ -38,9 +38,9 @@ index 0ae7f0b0f3ef..827726213450 100644
  #include <memory>
 +#include <numeric>
  #include <stdexcept>
- #include <unordered_set>
- #include <vector>
-@@ -338,6 +342,92 @@ struct DynamicEventPool {
+ #include <string>
+ #include <unordered_map>
+@@ -345,6 +349,92 @@ struct DynamicEventPool {
    }
  };
 
@@ -133,7 +133,7 @@ index 0ae7f0b0f3ef..827726213450 100644
  static L0RTContextWrapper &getRtContext() {
    thread_local static L0RTContextWrapper rtContext(0);
    return rtContext;
-@@ -353,6 +443,75 @@ zeDriverGetLastErrorDescriptionWrapper(const char **errorString) {
+@@ -360,6 +450,75 @@ zeDriverGetLastErrorDescriptionWrapper(const char **errorString) {
    return zeDriverGetLastErrorDescription(getRtContext().driver, errorString);
  }
 
@@ -209,7 +209,7 @@ index 0ae7f0b0f3ef..827726213450 100644
  struct StreamWrapper {
    // avoid event pointer invalidations
    std::deque<ze_event_handle_t> implicitEventStack;
-@@ -421,6 +580,99 @@ loadModule(const void *data, size_t dataSize,
+@@ -428,6 +587,99 @@ loadModule(const void *data, size_t dataSize,
    return zeModule;
  }
 
@@ -309,9 +309,9 @@ index 0ae7f0b0f3ef..827726213450 100644
  //===----------------------------------------------------------------------===//
  // L0 Wrappers definition
  //===----------------------------------------------------------------------===//
-@@ -468,24 +720,8 @@ extern "C" void mgpuEventRecord(ze_event_handle_t event,
- extern "C" void *mgpuMemAlloc(uint64_t size, StreamWrapper *stream,
-                               bool isShared) {
+@@ -481,24 +733,8 @@ mgpuEventRecord(ze_event_handle_t event, StreamWrapper *stream) {
+ extern "C" MLIR_LEVELZERO_WRAPPERS_EXPORT void *
+ mgpuMemAlloc(uint64_t size, StreamWrapper *stream, bool isShared) {
    return catchAll([&]() {
 -    void *memPtr = nullptr;
      constexpr size_t alignment{64};
@@ -335,7 +335,7 @@ index 0ae7f0b0f3ef..827726213450 100644
    });
  }
 
-@@ -553,6 +789,55 @@ extern "C" ze_module_handle_t mgpuModuleLoadJIT(void *data, int optLevel,
+@@ -569,6 +805,55 @@ mgpuModuleLoadJIT(void *data, int optLevel, size_t assemblySize) {
    });
  }
 
@@ -388,10 +388,10 @@ index 0ae7f0b0f3ef..827726213450 100644
 +  }
 +};
 +
- extern "C" ze_kernel_handle_t mgpuModuleGetFunction(ze_module_handle_t module,
-                                                     const char *name) {
+ extern "C" MLIR_LEVELZERO_WRAPPERS_EXPORT ze_kernel_handle_t
+ mgpuModuleGetFunction(ze_module_handle_t module, const char *name) {
    assert(module && name);
-@@ -583,6 +868,70 @@ extern "C" void mgpuLaunchKernel(ze_kernel_handle_t kernel, size_t gridX,
+@@ -598,6 +883,70 @@ mgpuLaunchKernel(ze_kernel_handle_t kernel, size_t gridX, size_t gridY,
    dispatch.groupCountX = static_cast<uint32_t>(gridX);
    dispatch.groupCountY = static_cast<uint32_t>(gridY);
    dispatch.groupCountZ = static_cast<uint32_t>(gridZ);
@@ -462,5 +462,3 @@ index 0ae7f0b0f3ef..827726213450 100644
    stream->enqueueOp([&](ze_event_handle_t newEvent, uint32_t numWaitEvents,
                          ze_event_handle_t *waitEvents) {
      L0_SAFE_CALL(zeCommandListAppendLaunchKernel(
---
-2.34.1
