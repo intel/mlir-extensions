@@ -280,16 +280,16 @@ module @flash_attention attributes {gpu.container_module} {
 
           // Process row 0 of QK_out
           // Do max reduction on qk_out row 0
-          %qk_out_max_0_t0 = arith.maximumf %qk_out_0_0, %qk_out_0_1 fastmath<fast> : vector<8x16xf32>
-          %qk_out_max_0_t1 = arith.maximumf %qk_out_0_2, %qk_out_0_3 fastmath<fast> : vector<8x16xf32>
-          %qk_out_max_0_t2 = arith.maximumf %qk_out_max_0_t0, %qk_out_max_0_t1 fastmath<fast> : vector<8x16xf32>
-          %qk_out_max_0_t3 = vector.multi_reduction <maximumf>, %qk_out_max_0_t2, %minus_inf_8 [1] : vector<8x16xf32> to vector<8xf32>
+          %qk_out_max_0_t0 = arith.maxnumf %qk_out_0_0, %qk_out_0_1 fastmath<fast> : vector<8x16xf32>
+          %qk_out_max_0_t1 = arith.maxnumf %qk_out_0_2, %qk_out_0_3 fastmath<fast> : vector<8x16xf32>
+          %qk_out_max_0_t2 = arith.maxnumf %qk_out_max_0_t0, %qk_out_max_0_t1 fastmath<fast> : vector<8x16xf32>
+          %qk_out_max_0_t3 = vector.multi_reduction <maxnumf>, %qk_out_max_0_t2, %minus_inf_8 [1] : vector<8x16xf32> to vector<8xf32>
           %qk_out_max_0 = vector.shape_cast %qk_out_max_0_t3 : vector<8xf32> to vector<8x1xf32>
 
           // Scale
           %qk_out_max_0_scaled = arith.mulf %qk_out_max_0, %qk_scale_8x1 : vector<8x1xf32>
           // Find m_ij_row_0
-          %m_ij_row_0 = arith.maximumf %qk_out_max_0_scaled, %m_i_row_0 fastmath<fast> : vector<8x1xf32>
+          %m_ij_row_0 = arith.maxnumf %qk_out_max_0_scaled, %m_i_row_0 fastmath<fast> : vector<8x1xf32>
           // Scale qk row 0 by qk_scale
           %qk_out_0_0_scaled = arith.mulf %qk_out_0_0, %qk_scale_8x16 : vector<8x16xf32>
           %qk_out_0_1_scaled = arith.mulf %qk_out_0_1, %qk_scale_8x16 : vector<8x16xf32>
@@ -329,15 +329,15 @@ module @flash_attention attributes {gpu.container_module} {
 
           // Process row 1 of QK_out
           // Do max reduction on qk_out row 1
-          %qk_out_max_1_t0 = arith.maximumf %qk_out_1_0, %qk_out_1_1 fastmath<fast> : vector<8x16xf32>
-          %qk_out_max_1_t1 = arith.maximumf %qk_out_1_2, %qk_out_1_3 fastmath<fast> : vector<8x16xf32>
-          %qk_out_max_1_t2 = arith.maximumf %qk_out_max_1_t0, %qk_out_max_1_t1 fastmath<fast> : vector<8x16xf32>
-          %qk_out_max_1_t3 = vector.multi_reduction <maximumf>, %qk_out_max_1_t2, %minus_inf_8 [1] : vector<8x16xf32> to vector<8xf32>
+          %qk_out_max_1_t0 = arith.maxnumf %qk_out_1_0, %qk_out_1_1 fastmath<fast> : vector<8x16xf32>
+          %qk_out_max_1_t1 = arith.maxnumf %qk_out_1_2, %qk_out_1_3 fastmath<fast> : vector<8x16xf32>
+          %qk_out_max_1_t2 = arith.maxnumf %qk_out_max_1_t0, %qk_out_max_1_t1 fastmath<fast> : vector<8x16xf32>
+          %qk_out_max_1_t3 = vector.multi_reduction <maxnumf>, %qk_out_max_1_t2, %minus_inf_8 [1] : vector<8x16xf32> to vector<8xf32>
           %qk_out_max_1 = vector.shape_cast %qk_out_max_1_t3 : vector<8xf32> to vector<8x1xf32>
           // Scale
           %qk_out_max_1_scaled = arith.mulf %qk_out_max_1, %qk_scale_8x1 : vector<8x1xf32>
           // Find m_ij_row_0
-          %m_ij_row_1 = arith.maximumf %qk_out_max_1_scaled, %m_i_row_1 fastmath<fast> : vector<8x1xf32>
+          %m_ij_row_1 = arith.maxnumf %qk_out_max_1_scaled, %m_i_row_1 fastmath<fast> : vector<8x1xf32>
           // Scale qk row 0 by qk_scale
           %qk_out_1_0_scaled = arith.mulf %qk_out_1_0, %qk_scale_8x16 : vector<8x16xf32>
           %qk_out_1_1_scaled = arith.mulf %qk_out_1_1, %qk_scale_8x16 : vector<8x16xf32>
