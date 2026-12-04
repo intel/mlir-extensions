@@ -349,16 +349,18 @@ static sycl::event *launchKernel(GPUSYCLQUEUE *queue, sycl::kernel *kernel,
     // flush in the host-side using a host side function.
     auto *cache = allocDeviceMemory(queue, 2 * cacheSize, 64, false);
 
-    if (getenv("IMEX_PROFILING_RUNS")) {
-      auto runs = strtol(getenv("IMEX_PROFILING_RUNS"), NULL, 10L);
-      if (runs)
-        rounds = runs;
+    if (const char *env = getenv("IMEX_PROFILING_RUNS")) {
+      char *endPtr = nullptr;
+      auto runs = strtol(env, &endPtr, 10L);
+      if (endPtr != env && *endPtr == '\0' && runs > 0 && runs <= INT32_MAX)
+        rounds = static_cast<int>(runs);
     }
 
-    if (getenv("IMEX_PROFILING_WARMUPS")) {
-      auto runs = strtol(getenv("IMEX_PROFILING_WARMUPS"), NULL, 10L);
-      if (warmups)
-        warmups = runs;
+    if (const char *env = getenv("IMEX_PROFILING_WARMUPS")) {
+      char *endPtr = nullptr;
+      auto runs = strtol(env, &endPtr, 10L);
+      if (endPtr != env && *endPtr == '\0' && runs >= 0 && runs <= INT32_MAX)
+        warmups = static_cast<int>(runs);
     }
 
     std::vector<float> executionTime(rounds, 0.0);
