@@ -166,16 +166,16 @@ module @flash_attention attributes {gpu.container_module} {
 
           // Softmax computation on QK_out tile
           // Do max reduction on qk_out
-          %qk_out_max_t0 = arith.maximumf %qk_out_0, %qk_out_1 fastmath<fast>   : vector<128x16xf32>
-          %qk_out_max_t1 = arith.maximumf %qk_out_2, %qk_out_3 fastmath<fast>  : vector<128x16xf32>
-          %qk_out_max_t2 = arith.maximumf %qk_out_max_t0, %qk_out_max_t1 fastmath<fast>  : vector<128x16xf32>
-          %qk_out_max_t3 = vector.multi_reduction <maximumf>, %qk_out_max_t2, %minus_inf_128
+          %qk_out_max_t0 = arith.maxnumf %qk_out_0, %qk_out_1 fastmath<fast>   : vector<128x16xf32>
+          %qk_out_max_t1 = arith.maxnumf %qk_out_2, %qk_out_3 fastmath<fast>  : vector<128x16xf32>
+          %qk_out_max_t2 = arith.maxnumf %qk_out_max_t0, %qk_out_max_t1 fastmath<fast>  : vector<128x16xf32>
+          %qk_out_max_t3 = vector.multi_reduction <maxnumf>, %qk_out_max_t2, %minus_inf_128
             [1] : vector<128x16xf32> to vector<128xf32>
 
           // Scale
           %qk_out_max_scaled = arith.mulf %qk_out_max_t3, %qk_scale_128  : vector<128xf32>
           // Find m_ij_row
-          %m_ij_row = arith.maximumf %qk_out_max_scaled, %m_i_row fastmath<fast>  : vector<128xf32>
+          %m_ij_row = arith.maxnumf %qk_out_max_scaled, %m_i_row fastmath<fast>  : vector<128xf32>
           // Scale qk_out by qk_scale
           %qk_out_0_scaled = arith.mulf %qk_out_0, %qk_scale_128x16  : vector<128x16xf32>
           %qk_out_1_scaled = arith.mulf %qk_out_1, %qk_scale_128x16  : vector<128x16xf32>

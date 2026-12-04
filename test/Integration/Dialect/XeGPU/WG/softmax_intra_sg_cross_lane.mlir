@@ -140,11 +140,11 @@ module attributes {gpu.container_module} {
           !xegpu.tensor_desc<64x32xf32, #xegpu.block_tdesc_attr<boundary_check = false>>
           -> vector<64x32xf32>
         // Per-row max of current tile
-        %tile_max = vector.multi_reduction <maximumf>, %tile, %neg_inf_row
+        %tile_max = vector.multi_reduction <maxnumf>, %tile, %neg_inf_row
 
           [1] : vector<64x32xf32> to vector<64xf32>
         // Update global max
-        %new_global_max = arith.maximumf %global_max, %tile_max
+        %new_global_max = arith.maxnumf %global_max, %tile_max
            : vector<64xf32>
         // Correction factor: exp(old_global_max - new_global_max)
         %diff = arith.subf %global_max, %new_global_max

@@ -123,8 +123,8 @@ module @fragment_name attributes {gpu.container_module} {
       %qk_scaled = arith.mulf %qk_out, %qk_scale : vector<128x64xf32>
 
       // Online softmax: compute row-wise max
-      %qk_row_max = vector.multi_reduction <maximumf>, %qk_scaled, %m_i_init [1] : vector<128x64xf32> to vector<128xf32>
-      %m_ij = arith.maximumf %m_i_in, %qk_row_max : vector<128xf32>
+      %qk_row_max = vector.multi_reduction <maxnumf>, %qk_scaled, %m_i_init [1] : vector<128x64xf32> to vector<128xf32>
+      %m_ij = arith.maxnumf %m_i_in, %qk_row_max : vector<128xf32>
 
       // Center by m_ij and compute exp
       %m_ij_broadcasted_t = vector.broadcast %m_ij : vector<128xf32> to vector<64x128xf32>

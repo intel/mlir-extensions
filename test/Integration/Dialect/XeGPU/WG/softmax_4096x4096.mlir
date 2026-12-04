@@ -118,10 +118,10 @@ module attributes {gpu.container_module} {
       // Pass 1: row maximum.
       %pmax = scf.for %k1 = %c0 to %cN step %cC iter_args(%accm = %neg_inf_tile) -> vector<1x1024xf32> {
         %tile = xegpu.load_nd %input_desc[%row, %k1] <{layout = #xegpu.layout<sg_layout = [1, 32], sg_data = [1, 32]>}> : !xegpu.tensor_desc<1x1024xf32, #xegpu.block_tdesc_attr<boundary_check = false>> -> vector<1x1024xf32>
-        %next = arith.maximumf %accm, %tile : vector<1x1024xf32>
+        %next = arith.maxnumf %accm, %tile : vector<1x1024xf32>
         scf.yield %next : vector<1x1024xf32>
       }
-      %row_max = vector.multi_reduction <maximumf>, %pmax, %neg_inf [1] : vector<1x1024xf32> to vector<1xf32>
+      %row_max = vector.multi_reduction <maxnumf>, %pmax, %neg_inf [1] : vector<1x1024xf32> to vector<1xf32>
       %max_bc = vector.broadcast %row_max : vector<1xf32> to vector<1x1024xf32>
       // Pass 2: sum of exp(x - row_max).
       %psum = scf.for %k2 = %c0 to %cN step %cC iter_args(%accs = %zero_tile) -> vector<1x1024xf32> {
