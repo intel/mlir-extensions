@@ -34,8 +34,10 @@ add_mlir_library(IMEXTransforms
   ${PROJECT_SOURCE_DIR}/imex/Transforms
 
   LINK_LIBS PUBLIC
+  IMEXRegionDialect
   MLIRFuncDialect
   MLIRGPUDialect
+  MLIRLinalgDialect
   MLIRPass
   MLIRSCFDialect
   MLIRSPIRVDialect

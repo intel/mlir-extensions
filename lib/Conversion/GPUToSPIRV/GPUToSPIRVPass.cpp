@@ -377,7 +377,8 @@ void GPUXToSPIRVPass::runOnOperation() {
     // this is for lowering of ConstantMaskOpLowering
     // but we should also consider replacing VectorMaskConversionPattern
     // with the upstream one
-    mlir::vector::populateVectorMaskOpLoweringPatterns(patterns);
+    mlir::vector::populateVectorCreateMaskAndConstantMaskOpLoweringPatterns(
+        patterns);
     mlir::populateMathToSPIRVPatterns(typeConverter, patterns);
     mlir::index::populateIndexToSPIRVPatterns(typeConverter, patterns);
     mlir::populateMemRefToSPIRVPatterns(typeConverter, patterns);
