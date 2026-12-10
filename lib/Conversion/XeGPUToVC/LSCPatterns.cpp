@@ -1380,7 +1380,7 @@ public:
       sfid = lscSFID::UGM;
       break;
     case xegpu::MemorySpace::SLM:
-      sfid = lscSFID::TGM;
+      sfid = lscSFID::SLM;
       break;
     }
 
