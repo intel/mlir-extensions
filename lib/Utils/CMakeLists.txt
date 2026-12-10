@@ -11,9 +11,12 @@ add_mlir_library(IMEXUtil
 
   LINK_LIBS PUBLIC
   MLIRGPUDialect
+  MLIRLLVMDialect
   MLIRSPIRVDialect
   MLIRFuncDialect
   MLIRPass
   MLIRSupport
   MLIRTransformUtils
+  MLIRVectorDialect
+  MLIRXeGPUDialect
 )
