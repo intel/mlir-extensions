@@ -7,6 +7,7 @@ add_imex_dialect_library(IMEXDistRuntimeDialect
   ${PROJECT_SOURCE_DIR}/include/imex/Dialect/DistRuntime
 
   DEPENDS
+  MLIRDistRuntimeOpsIFacesIncGen
   MLIRDistRuntimeOpsIncGen
 
   LINK_LIBS PUBLIC

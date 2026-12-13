@@ -6,6 +6,7 @@ add_imex_dialect_library(IMEXDistRuntimeTransforms
 
   DEPENDS
   IMEXDistRuntimePassIncGen
+  MLIRDistRuntimeOpsIFacesIncGen
 
   LINK_LIBS PUBLIC
   MLIRIR

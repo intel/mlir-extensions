@@ -10,6 +10,7 @@ add_imex_dialect_library(IMEXNDArrayDialect
   ${PROJECT_SOURCE_DIR}/include/mlir/Dialect/NDArray
 
   DEPENDS
+  MLIRNDArrayIncGen
   MLIRNDArrayOpsIncGen
 
   LINK_LIBS PUBLIC
