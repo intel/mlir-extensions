@@ -10,4 +10,5 @@ add_imex_conversion_library(IMEXDropRegions
   LINK_LIBS PUBLIC
   MLIRGPUDialect
   IMEXGPUXDialect
+  IMEXRegionDialect
 )
