@@ -488,7 +488,26 @@ void printValsAsMemRef(::mlir::Location loc, ::mlir::OpBuilder &builder,
   ::mlir::Value shapedMr = ::mlir::bufferization::ToBufferOp::create(
       builder, loc, shapedMrTyp, input);
   if (clone) {
-    shapedMr = ::mlir::bufferization::CloneOp::create(builder, loc, shapedMr);
+    // bufferization.clone was removed upstream; build the memref.alloc +
+    // memref.copy it used to lower to, like memref.alloc's buildClone does.
+    ::mlir::MemRefLayoutAttrInterface layout;
+    auto allocTyp = ::mlir::MemRefType::get(shapedMrTyp.getShape(),
+                                            shapedMrTyp.getElementType(),
+                                            layout, mrTyp.getMemorySpace());
+    ::mlir::SmallVector<::mlir::Value> dynamicDims;
+    for (int64_t i = 0; i < shapedMrTyp.getRank(); ++i) {
+      if (shapedMrTyp.isDynamicDim(i)) {
+        dynamicDims.emplace_back(
+            builder.createOrFold<::mlir::memref::DimOp>(loc, shapedMr, i));
+      }
+    }
+    ::mlir::Value alloc =
+        ::mlir::memref::AllocOp::create(builder, loc, allocTyp, dynamicDims);
+    if (allocTyp != shapedMrTyp) {
+      alloc = ::mlir::memref::CastOp::create(builder, loc, shapedMrTyp, alloc);
+    }
+    ::mlir::memref::CopyOp::create(builder, loc, shapedMr, alloc);
+    shapedMr = alloc;
   }
   return shapedMrTyp == toTyp
              ? shapedMr
