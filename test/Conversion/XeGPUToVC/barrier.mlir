@@ -21,6 +21,10 @@ module @gemm attributes {gpu.container_module} {
       //CHECK: func.call @llvm.genx.lsc.fence.i1(%[[true]], %[[c0_i8]], %[[c0_i8]], %[[c0_i8]]) : (i1, i8, i8, i8) -> ()
       xegpu.fence memory_kind = global , fence_scope = workgroup
 
+      //CHECK: %[[c4_i8:.*]] = arith.constant 4 : i8
+      //CHECK: func.call @llvm.genx.lsc.fence.i1(%[[true]], %[[c4_i8]], %[[c0_i8]], %[[c0_i8]]) : (i1, i8, i8, i8) -> ()
+      xegpu.fence memory_kind = slm , fence_scope = workgroup
+
       //CHECK: func.call @llvm.genx.nbarrier(%[[c0_i8]], %[[c1_i8]], %[[c0_i8]]) : (i8, i8, i8) -> ()
       xegpu.nbarrier_wait %payload : !xegpu.nbarrier
 
