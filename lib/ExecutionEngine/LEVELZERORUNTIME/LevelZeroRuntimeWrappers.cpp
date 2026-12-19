@@ -451,15 +451,17 @@ static void enqueueKernel(ze_command_list_handle_t zeCommandList,
   auto depEventsCount = countUntil(depEvents, EventDesc{nullptr});
 
   // Create handle of events to wait on
-  ze_event_handle_t *phWaitEvents = nullptr;
-  if (depEventsCount) {
-    phWaitEvents = new ze_event_handle_t[depEventsCount];
-    for (size_t i = 0; i < depEventsCount; i++) {
-      phWaitEvents[i] = static_cast<ze_event_handle_t>(depEvents[i].event);
-    }
+  std::vector<ze_event_handle_t> waitEvents;
+  waitEvents.reserve(depEventsCount);
+  for (size_t i = 0; i < depEventsCount; i++) {
+    waitEvents.push_back(static_cast<ze_event_handle_t>(depEvents[i].event));
   }
 
   if (sharedMemBytes) {
+    if (paramsCount == 0) {
+      throw std::runtime_error(
+          "Expected dynamic shared memory parameter when sharedMemBytes > 0");
+    }
     paramsCount = paramsCount - 1;
   }
 
@@ -474,9 +476,10 @@ static void enqueueKernel(ze_command_list_handle_t zeCommandList,
         zeKernelSetArgumentValue(kernel, paramsCount, sharedMemBytes, nullptr));
   }
 
-  CHECK_ZE_RESULT(
-      zeCommandListAppendLaunchKernel(zeCommandList, kernel, pLaunchArgs,
-                                      waitEvent, depEventsCount, phWaitEvents));
+  CHECK_ZE_RESULT(zeCommandListAppendLaunchKernel(
+      zeCommandList, kernel, pLaunchArgs, waitEvent,
+      static_cast<uint32_t>(waitEvents.size()),
+      waitEvents.empty() ? nullptr : waitEvents.data()));
 }
 
 // Utility to discover the Global memory cache (L3) size of the device
