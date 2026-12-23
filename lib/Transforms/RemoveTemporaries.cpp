@@ -118,15 +118,17 @@ findSubviewRootValue(::mlir::Value val,
 
 /// Check whether `op` can have a write effect on value `val`
 static bool opHasWriteEffect(::mlir::Value val, ::mlir::Operation *op) {
-  // Check whether the operation `op` has write effect on the memory.
+  // Check whether the operation `op` has write effect on `val`.
   if (!llvm::is_contained(val.getUsers(), op))
     return false;
   if (auto memEffect = ::mlir::dyn_cast<::mlir::MemoryEffectOpInterface>(op)) {
     ::mlir::SmallVector<::mlir::MemoryEffects::EffectInstance, 1> effects;
     memEffect.getEffects(effects);
     return llvm::any_of(
-        effects, [](::mlir::MemoryEffects::EffectInstance effect) {
-          return ::mlir::isa<::mlir::MemoryEffects::Write>(effect.getEffect());
+        effects, [val](const ::mlir::MemoryEffects::EffectInstance &effect) {
+          return ::mlir::isa<::mlir::MemoryEffects::Write>(
+                     effect.getEffect()) &&
+                 (!effect.getValue() || effect.getValue() == val);
         });
   }
   // Op does not implement the interface, assume effect is present
